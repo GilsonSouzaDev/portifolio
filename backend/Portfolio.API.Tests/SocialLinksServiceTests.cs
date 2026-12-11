@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Portfolio.API.Data;
 using Portfolio.API.DTOs;
 using Portfolio.API.Models;
+using Portfolio.API.Repositories.Implementations;
 using Portfolio.API.Services.Implementations;
 using Xunit;
 
@@ -28,7 +29,7 @@ public class SocialLinksServiceTests
         );
         await context.SaveChangesAsync();
 
-        var service = new SocialLinksService(context);
+        var service = new SocialLinksService(new Repository<SocialLink>(context));
         var result = await service.GetAllSocialLinksAsync();
 
         Assert.Equal(2, result.Count());
@@ -40,7 +41,7 @@ public class SocialLinksServiceTests
     public async Task CreateLinkAsync_ShouldAddLink()
     {
         using var context = GetInMemoryDbContext();
-        var service = new SocialLinksService(context);
+        var service = new SocialLinksService(new Repository<SocialLink>(context));
         var request = new CreateOrUpdateSocialLinkRequest { Platform = "Twitter", Url = "twitter.com" };
 
         var result = await service.CreateSocialLinkAsync(request);
@@ -57,7 +58,7 @@ public class SocialLinksServiceTests
         context.SocialLinks.Add(new SocialLink { Id = 1, Platform = "Old", Url = "old.com" });
         await context.SaveChangesAsync();
 
-        var service = new SocialLinksService(context);
+        var service = new SocialLinksService(new Repository<SocialLink>(context));
         var request = new CreateOrUpdateSocialLinkRequest { Platform = "Updated", Url = "updated.com" };
 
         var result = await service.UpdateSocialLinkAsync(1, request);
@@ -70,7 +71,7 @@ public class SocialLinksServiceTests
     public async Task UpdateLinkAsync_ShouldReturnNull_WhenNotExists()
     {
         using var context = GetInMemoryDbContext();
-        var service = new SocialLinksService(context);
+        var service = new SocialLinksService(new Repository<SocialLink>(context));
         var request = new CreateOrUpdateSocialLinkRequest { Platform = "Updated", Url = "updated.com" };
         var result = await service.UpdateSocialLinkAsync(999, request);
         Assert.Null(result);
@@ -83,7 +84,7 @@ public class SocialLinksServiceTests
         context.SocialLinks.Add(new SocialLink { Id = 1, Platform = "To Delete", Url = "delete.com" });
         await context.SaveChangesAsync();
 
-        var service = new SocialLinksService(context);
+        var service = new SocialLinksService(new Repository<SocialLink>(context));
         var result = await service.DeleteSocialLinkAsync(1);
 
         Assert.True(result);
@@ -94,7 +95,7 @@ public class SocialLinksServiceTests
     public async Task DeleteLinkAsync_ShouldReturnFalse_WhenNotExists()
     {
         using var context = GetInMemoryDbContext();
-        var service = new SocialLinksService(context);
+        var service = new SocialLinksService(new Repository<SocialLink>(context));
         var result = await service.DeleteSocialLinkAsync(999);
         Assert.False(result);
     }

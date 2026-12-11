@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Portfolio.API.Data;
 using Portfolio.API.DTOs;
 using Portfolio.API.Models;
+using Portfolio.API.Repositories.Implementations;
 using Portfolio.API.Services.Implementations;
 using Xunit;
 
@@ -28,7 +29,7 @@ public class ProjectsServiceTests
         );
         await context.SaveChangesAsync();
 
-        var service = new ProjectsService(context);
+        var service = new ProjectsService(new Repository<Project>(context));
 
         var result = await service.GetAllProjectsAsync();
 
@@ -41,7 +42,7 @@ public class ProjectsServiceTests
     public async Task CreateProjectAsync_ShouldAddProject()
     {
         using var context = GetInMemoryDbContext();
-        var service = new ProjectsService(context);
+        var service = new ProjectsService(new Repository<Project>(context));
         var request = new CreateOrUpdateProjectRequest { Title = "New", Description = "Desc" };
 
         var result = await service.CreateProjectAsync(request);
@@ -58,7 +59,7 @@ public class ProjectsServiceTests
         context.Projects.Add(new Project { Id = 1, Title = "Old", Description = "OldDesc" });
         await context.SaveChangesAsync();
 
-        var service = new ProjectsService(context);
+        var service = new ProjectsService(new Repository<Project>(context));
         var request = new CreateOrUpdateProjectRequest { Title = "Updated", Description = "UpdatedDesc" };
 
         var result = await service.UpdateProjectAsync(1, request);
@@ -67,6 +68,7 @@ public class ProjectsServiceTests
         Assert.Equal("Updated", result.Title);
         Assert.Equal("UpdatedDesc", result.Description);
         var inDb = await context.Projects.FindAsync(1);
+        Assert.NotNull(inDb);
         Assert.Equal("Updated", inDb.Title);
     }
 
@@ -74,7 +76,7 @@ public class ProjectsServiceTests
     public async Task UpdateProjectAsync_ShouldReturnNull_WhenNotExists()
     {
         using var context = GetInMemoryDbContext();
-        var service = new ProjectsService(context);
+        var service = new ProjectsService(new Repository<Project>(context));
         var request = new CreateOrUpdateProjectRequest { Title = "Updated", Description = "UpdatedDesc" };
 
         var result = await service.UpdateProjectAsync(999, request);
@@ -89,7 +91,7 @@ public class ProjectsServiceTests
         context.Projects.Add(new Project { Id = 1, Title = "To Delete", Description = "D" });
         await context.SaveChangesAsync();
 
-        var service = new ProjectsService(context);
+        var service = new ProjectsService(new Repository<Project>(context));
 
         var result = await service.DeleteProjectAsync(1);
 
@@ -101,7 +103,7 @@ public class ProjectsServiceTests
     public async Task DeleteProjectAsync_ShouldReturnFalse_WhenNotExists()
     {
         using var context = GetInMemoryDbContext();
-        var service = new ProjectsService(context);
+        var service = new ProjectsService(new Repository<Project>(context));
 
         var result = await service.DeleteProjectAsync(999);
 
