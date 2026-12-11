@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Portfolio.API.Data;
 using Portfolio.API.DTOs;
 using Portfolio.API.Models;
+using Portfolio.API.Repositories.Implementations;
 using Portfolio.API.Services.Implementations;
 using Xunit;
 
@@ -23,7 +24,7 @@ public class ProfileServiceTests
     {
         // Arrange
         using var context = GetInMemoryDbContext();
-        var service = new ProfileService(context);
+        var service = new ProfileService(new Repository<Profile>(context));
 
         // Act
         var result = await service.GetProfileAsync();
@@ -49,7 +50,7 @@ public class ProfileServiceTests
         context.Profiles.Add(expectedProfile);
         await context.SaveChangesAsync();
 
-        var service = new ProfileService(context);
+        var service = new ProfileService(new Repository<Profile>(context));
 
         // Act
         var result = await service.GetProfileAsync();
@@ -75,7 +76,7 @@ public class ProfileServiceTests
         });
         await context.SaveChangesAsync();
 
-        var service = new ProfileService(context);
+        var service = new ProfileService(new Repository<Profile>(context));
         var request = new UpdateProfileRequest
         {
             Name = "New Name",

@@ -4,6 +4,7 @@ using Moq;
 using Portfolio.API.Controllers;
 using Portfolio.API.Data;
 using Portfolio.API.Models;
+using Portfolio.API.Repositories.Implementations;
 using Portfolio.API.Services.Email;
 using Xunit;
 
@@ -29,7 +30,7 @@ public class AuthControllerTests
         mockEmail.Setup(e => e.SendEmailAsync(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(true);
 
-        var controller = new AuthController(context, mockEmail.Object);
+        var controller = new AuthController(new Repository<MagicLinkToken>(context), mockEmail.Object);
 
         // Act
         var result = await controller.RequestLink();
@@ -48,7 +49,7 @@ public class AuthControllerTests
         mockEmail.Setup(e => e.SendEmailAsync(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(false);
 
-        var controller = new AuthController(context, mockEmail.Object);
+        var controller = new AuthController(new Repository<MagicLinkToken>(context), mockEmail.Object);
 
         // Act
         var result = await controller.RequestLink();
@@ -65,7 +66,7 @@ public class AuthControllerTests
         var context = GetInMemoryDbContext();
         var mockEmail = new Mock<IEmailService>();
 
-        var controller = new AuthController(context, mockEmail.Object);
+        var controller = new AuthController(new Repository<MagicLinkToken>(context), mockEmail.Object);
 
         // Act
         var result = await controller.Verify("invalid");
@@ -90,7 +91,7 @@ public class AuthControllerTests
         context.MagicLinkTokens.Add(token);
         await context.SaveChangesAsync();
 
-        var controller = new AuthController(context, mockEmail.Object);
+        var controller = new AuthController(new Repository<MagicLinkToken>(context), mockEmail.Object);
 
         // Act
         var result = await controller.Verify("123456");
@@ -107,7 +108,7 @@ public class AuthControllerTests
         // Arrange
         var context = GetInMemoryDbContext();
         var mockEmail = new Mock<IEmailService>();
-        var controller = new AuthController(context, mockEmail.Object);
+        var controller = new AuthController(new Repository<MagicLinkToken>(context), mockEmail.Object);
 
         // Act
         var result = controller.Logout();

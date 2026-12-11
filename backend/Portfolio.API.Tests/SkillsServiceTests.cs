@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Portfolio.API.Data;
 using Portfolio.API.DTOs;
 using Portfolio.API.Models;
+using Portfolio.API.Repositories.Implementations;
 using Portfolio.API.Services.Implementations;
 using Xunit;
 
@@ -28,7 +29,7 @@ public class SkillsServiceTests
         );
         await context.SaveChangesAsync();
 
-        var service = new SkillsService(context);
+        var service = new SkillsService(new Repository<Skill>(context));
 
         var result = await service.GetAllSkillsAsync();
 
@@ -41,7 +42,7 @@ public class SkillsServiceTests
     public async Task CreateSkillAsync_ShouldAddSkill()
     {
         using var context = GetInMemoryDbContext();
-        var service = new SkillsService(context);
+        var service = new SkillsService(new Repository<Skill>(context));
         var request = new CreateOrUpdateSkillRequest { Name = "New Skill", Category = SkillCategory.Badge };
 
         var result = await service.CreateSkillAsync(request);
@@ -58,7 +59,7 @@ public class SkillsServiceTests
         context.Skills.Add(new Skill { Id = 1, Name = "Old", Category = SkillCategory.Hard });
         await context.SaveChangesAsync();
 
-        var service = new SkillsService(context);
+        var service = new SkillsService(new Repository<Skill>(context));
         var request = new CreateOrUpdateSkillRequest { Name = "Updated", Category = SkillCategory.Hard };
 
         var result = await service.UpdateSkillAsync(1, request);
@@ -71,7 +72,7 @@ public class SkillsServiceTests
     public async Task UpdateSkillAsync_ShouldReturnNull_WhenNotExists()
     {
         using var context = GetInMemoryDbContext();
-        var service = new SkillsService(context);
+        var service = new SkillsService(new Repository<Skill>(context));
         var request = new CreateOrUpdateSkillRequest { Name = "Updated", Category = SkillCategory.Hard };
         var result = await service.UpdateSkillAsync(999, request);
         Assert.Null(result);
@@ -84,7 +85,7 @@ public class SkillsServiceTests
         context.Skills.Add(new Skill { Id = 1, Name = "To Delete", Category = SkillCategory.Badge });
         await context.SaveChangesAsync();
 
-        var service = new SkillsService(context);
+        var service = new SkillsService(new Repository<Skill>(context));
         var result = await service.DeleteSkillAsync(1);
 
         Assert.True(result);
@@ -95,7 +96,7 @@ public class SkillsServiceTests
     public async Task DeleteSkillAsync_ShouldReturnFalse_WhenNotExists()
     {
         using var context = GetInMemoryDbContext();
-        var service = new SkillsService(context);
+        var service = new SkillsService(new Repository<Skill>(context));
         var result = await service.DeleteSkillAsync(999);
         Assert.False(result);
     }

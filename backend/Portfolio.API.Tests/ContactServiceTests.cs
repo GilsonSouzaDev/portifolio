@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using Portfolio.API.Data;
 using Portfolio.API.DTOs;
+using Portfolio.API.Models;
+using Portfolio.API.Repositories.Implementations;
 using Portfolio.API.Services.Email;
 using Portfolio.API.Services.Implementations;
 using Xunit;
@@ -30,7 +32,7 @@ public class ContactServiceTests
             .Setup(x => x.SendEmailAsync(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(true);
 
-        var service = new ContactService(context, mockEmailService.Object);
+        var service = new ContactService(new Repository<ContactMessage>(context), mockEmailService.Object);
         var request = new SendContactMessageRequest
         {
             Name = "John Doe",
